@@ -8,4 +8,5 @@ module org.eu.azmat.ezlibs.eztableview {
     requires static org.testfx;
 
     exports org.eu.azmat.ezlibs.eztableview;
+    exports org.eu.azmat.ezlibs.eztableview.annotation;
 }
