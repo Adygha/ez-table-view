@@ -18,114 +18,84 @@
 
 package org.eu.azmat.ezlibs.eztableview;
 
-import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.layout.AnchorPane;
-import javafx.stage.Stage;
-import org.eu.azmat.ezlibs.eztableview.annotation.ColumnOrder;
-import org.junit.jupiter.api.MethodOrderer;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.TestMethodOrder;
+import org.eu.azmat.ezlibs.eztableview.annotation.AnnotationValidators;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
-import org.testfx.framework.junit5.Start;
-import org.testfx.framework.junit5.TestFx;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Random;
 
-import static org.testfx.assertions.api.Assertions.assertThat;
+import static org.eu.azmat.ezlibs.eztableview.TestClasses.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(ApplicationExtension.class)
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class EzTableViewTest {
 
-//    public record Person(@ColumnOrder(0) String name, @ColumnOrder(1) int age, @ColumnOrder(2) boolean single) {}
+    @Test
+    void ezTableView_UsingRegularArticle_ShouldReflectOnItemsAndColumns() {
+        EzTableView<Article> ezTableView = new EzTableView<>(List.of(new Article("Name", 44, true)), false);
 
-    public static class Person {
-        private String name;
-        private int age;
-        private boolean single;
-
-        public Person(String name, int age, boolean single) {
-            this.name = name;
-            this.age = age;
-            this.single = single;
-        }
-
-        @ColumnOrder(0)
-        public String getName() {
-            return this.name;
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
-
-        @ColumnOrder(1)
-        public int getAge() {
-            return this.age;
-        }
-
-        public void setAge(int age) {
-            this.age = age;
-        }
-
-        @ColumnOrder(2)
-        public boolean isSingle() {
-            return this.single;
-        }
-
-        public void setSingle(boolean single) {
-            this.single = single;
-        }
+        assertEquals(1, ezTableView.getItems().size());
+        assertEquals(3, ezTableView.getColumns().size());
+        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Name")).count());
+        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Age")).count());
+        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Single")).count());
     }
 
-    private AnchorPane root;
-    private EzTableView<Person> ezTableView;
-    private Button button;
-    private int i;
-    private Random random;
+    @Test
+    void ezTableView_UsingRegularRecordArticle_ShouldReflectOnItemsAndColumns() {
+        EzTableView<RecordArticle> ezTableView = new EzTableView<>(
+            List.of(new RecordArticle("Name", 33, true)), false);
 
-    @Start
-    private void start(Stage stage) {
-        List<Person> data = new ArrayList<>();
-        this.random = new Random();
-        data.add(new Person("Name" + i + " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
-        data.add(new Person("Name" + i + " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
-        data.add(new Person("Name" + i + " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
-        this.ezTableView = new EzTableView<>(data, null);
-        this.button = new Button("Put Table");
-        this.root = new AnchorPane(button);
-
-        AnchorPane.setTopAnchor(this.ezTableView, 5.0);
-        AnchorPane.setLeftAnchor(this.ezTableView, 5.0);
-        AnchorPane.setBottomAnchor(this.ezTableView, 50.0);
-        AnchorPane.setRightAnchor(this.ezTableView, 5.0);
-
-        AnchorPane.setLeftAnchor(this.button, 5.0);
-        AnchorPane.setBottomAnchor(this.button, 5.0);
-        AnchorPane.setRightAnchor(this.button, 5.0);
-
-        this.button.setOnAction(_ -> this.root.getChildren().add(this.ezTableView));
-        stage.setScene(new Scene(this.root, 800.0, 440.0));
-        stage.show();
+        assertEquals(1, ezTableView.getItems().size());
+        assertEquals(3, ezTableView.getColumns().size());
+        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Name")).count());
+        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Age")).count());
+        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Single")).count());
     }
 
-    @TestFx
-    @Order(1)
-    void ezTableView_VariedTest(FxRobot robot) {
-        robot.clickOn(this.button);
-        assertThat(this.root).hasExactlyNumChildren(2);
-        assertThat(this.ezTableView).hasExactlyNumRows(i);
-        this.button.setOnAction(_ -> this.ezTableView.getItems().add(
-            new Person("Name" + i + " Surname" + i++, random.nextInt(20, 100), random.nextBoolean())));
-        robot.clickOn(this.button);
-        assertThat(this.ezTableView).hasExactlyNumRows(i);
-        robot.clickOn(this.button);
-        assertThat(this.ezTableView).hasExactlyNumRows(i);
-//        robot.sleep(3000);
+    @Test
+    void ezTableView_UsingRegularAnnotatedRecordArticle_ShouldReflectOnItemsAndColumnsOrder() {
+        EzTableView<AnnotatedRecordArticle> ezTableView = new EzTableView<>(
+            List.of(new AnnotatedRecordArticle("Name", 33, true)), false);
+
+        assertEquals(1, ezTableView.getItems().size());
+        assertEquals(3, ezTableView.getColumns().size());
+        assertEquals("Name", ezTableView.getColumns().getFirst().getText());
+        assertEquals("Age", ezTableView.getColumns().get(1).getText());
+        assertEquals("Single", ezTableView.getColumns().getLast().getText());
+    }
+
+    @Test
+    void validateAssignColumnAnnotation_WhenProvidedBogusAnnotation_ShouldThrowException() {
+        Arrays.stream(BogusAnnotated.class.getDeclaredMethods())
+            .forEach(method -> {
+                switch (method.getName()) {
+                    case "getBogusNoAnnotation", "getBogusProtected", "getBogusDefaultModifier", "getBogusPrivate",
+                            "getBogusReturn", "getBogusParam" -> assertThrowsExactly(
+
+                        IllegalStateException.class,
+                        () -> AnnotationValidators.validateAssignColumnAnnotation(method)
+                    );
+                    case "isSingle", "getAge", "getName" -> assertDoesNotThrow(
+                        () -> AnnotationValidators.validateAssignColumnAnnotation(method)
+                    );
+                }
+            });
+    }
+
+    @Test
+    void validateAssignColumnAnnotation_WhenNoThrowProvidedBogusAnnotation_ShouldConditionallyFilter() {
+        Arrays.stream(BogusAnnotated.class.getDeclaredMethods())
+            .forEach(method -> {
+                switch (method.getName()) {
+                    case "getBogusNoAnnotation", "getBogusProtected", "getBogusDefaultModifier", "getBogusPrivate",
+                         "getBogusReturn", "getBogusParam" -> assertFalse(
+                             AnnotationValidators.validateAssignColumnAnnotation(method, false));
+                    case "isSingle", "getAge", "getName" -> assertTrue(
+                        AnnotationValidators.validateAssignColumnAnnotation(method, false));
+                }
+            });
     }
 }

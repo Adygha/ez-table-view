@@ -18,15 +18,25 @@
 
 package org.eu.azmat.ezlibs.eztableview.annotation;
 
-import java.lang.annotation.Documented;
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 
-@Retention(RetentionPolicy.RUNTIME)
-@Target({ElementType.METHOD, ElementType.RECORD_COMPONENT})
-@Documented
-public @interface ColumnOrder {
-    int value() default Integer.MAX_VALUE;
+public class AnnotationValidators {
+    public static boolean validateAssignColumnAnnotation(Method method, boolean isThrowException) {
+        if (!method.isAnnotationPresent(AssignColumn.class)
+            || !Modifier.isPublic(method.getModifiers())
+            || method.getParameterCount() > 0
+            || method.getReturnType().equals(Void.TYPE)) {
+            if (isThrowException) {
+                throw new IllegalStateException("Method annotated with @" + AssignColumn.class.getSimpleName()
+                    + " should be public, return a value, and should not have any argument.");
+            }
+            return false;
+        }
+        return true;
+    }
+
+    public static boolean validateAssignColumnAnnotation(Method method) {
+        return AnnotationValidators.validateAssignColumnAnnotation(method, true);
+    }
 }
