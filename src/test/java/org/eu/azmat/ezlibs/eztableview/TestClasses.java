@@ -20,7 +20,9 @@ package org.eu.azmat.ezlibs.eztableview;
 
 import org.eu.azmat.ezlibs.eztableview.annotation.AssignColumn;
 
-public class TestClasses {
+public final class TestClasses {
+
+    private TestClasses() {}
 
     public record RecordArticle(String name, int age, boolean single) {}
 

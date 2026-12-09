@@ -24,11 +24,23 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * TODO: JavaDoc
+ */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.RECORD_COMPONENT})
 @Documented
 public @interface AssignColumn {
+
+    /**
+     * TODO: JavaDoc
+     */
     int UNORDERED = Integer.MAX_VALUE;
 
+    /**
+     * TODO: JavaDoc
+     *
+     * @return  TODO: JavaDoc
+     */
     int value() default AssignColumn.UNORDERED;
 }

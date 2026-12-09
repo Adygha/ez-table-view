@@ -48,7 +48,7 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(javaLanguageVersion)
     }
-//    withJavadocJar()
+    withJavadocJar()
 }
 
 dependencies {

@@ -18,13 +18,13 @@
 
 package org.eu.azmat.ezlibs.eztableview;
 
+import javafx.collections.FXCollections;
 import org.eu.azmat.ezlibs.eztableview.annotation.AnnotationValidators;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 
 import java.util.Arrays;
-import java.util.List;
 
 import static org.eu.azmat.ezlibs.eztableview.TestClasses.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,7 +34,8 @@ class EzTableViewTest {
 
     @Test
     void ezTableView_UsingRegularArticle_ShouldReflectOnItemsAndColumns() {
-        EzTableView<Article> ezTableView = new EzTableView<>(List.of(new Article("Name", 44, true)), false);
+        EzTableView<Article> ezTableView = new EzTableView<>(
+            FXCollections.observableArrayList(new Article("Name", 44, true)), false);
 
         assertEquals(1, ezTableView.getItems().size());
         assertEquals(3, ezTableView.getColumns().size());
@@ -46,7 +47,7 @@ class EzTableViewTest {
     @Test
     void ezTableView_UsingRegularRecordArticle_ShouldReflectOnItemsAndColumns() {
         EzTableView<RecordArticle> ezTableView = new EzTableView<>(
-            List.of(new RecordArticle("Name", 33, true)), false);
+            FXCollections.observableArrayList(new RecordArticle("Name", 33, true)), false);
 
         assertEquals(1, ezTableView.getItems().size());
         assertEquals(3, ezTableView.getColumns().size());
@@ -58,7 +59,7 @@ class EzTableViewTest {
     @Test
     void ezTableView_UsingRegularAnnotatedRecordArticle_ShouldReflectOnItemsAndColumnsOrder() {
         EzTableView<AnnotatedRecordArticle> ezTableView = new EzTableView<>(
-            List.of(new AnnotatedRecordArticle("Name", 33, true)), false);
+            FXCollections.observableArrayList(new AnnotatedRecordArticle("Name", 33, true)), false);
 
         assertEquals(1, ezTableView.getItems().size());
         assertEquals(3, ezTableView.getColumns().size());
@@ -76,10 +77,10 @@ class EzTableViewTest {
                             "getBogusReturn", "getBogusParam" -> assertThrowsExactly(
 
                         IllegalStateException.class,
-                        () -> AnnotationValidators.validateAssignColumnAnnotation(method)
+                        () -> AnnotationValidators.validateAssignColumn(method)
                     );
                     case "isSingle", "getAge", "getName" -> assertDoesNotThrow(
-                        () -> AnnotationValidators.validateAssignColumnAnnotation(method)
+                        () -> AnnotationValidators.validateAssignColumn(method)
                     );
                 }
             });
@@ -92,9 +93,9 @@ class EzTableViewTest {
                 switch (method.getName()) {
                     case "getBogusNoAnnotation", "getBogusProtected", "getBogusDefaultModifier", "getBogusPrivate",
                          "getBogusReturn", "getBogusParam" -> assertFalse(
-                             AnnotationValidators.validateAssignColumnAnnotation(method, false));
+                             AnnotationValidators.validateAssignColumn(method, false));
                     case "isSingle", "getAge", "getName" -> assertTrue(
-                        AnnotationValidators.validateAssignColumnAnnotation(method, false));
+                        AnnotationValidators.validateAssignColumn(method, false));
                 }
             });
     }

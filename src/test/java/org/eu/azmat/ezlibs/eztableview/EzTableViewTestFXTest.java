@@ -18,6 +18,8 @@
 
 package org.eu.azmat.ezlibs.eztableview;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.AnchorPane;
@@ -45,7 +47,7 @@ class EzTableViewTestFXTest {
 
     @Start
     private void start(Stage stage) {
-        List<AnnotatedArticle> data = new ArrayList<>();
+        ObservableList<AnnotatedArticle> data = FXCollections.observableArrayList();
         this.random = new Random();
         data.add(new AnnotatedArticle("Name" + i + " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
         data.add(new AnnotatedArticle("Name" + i + " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));

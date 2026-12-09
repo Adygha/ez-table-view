@@ -18,6 +18,9 @@
 
 package org.eu.azmat.ezlibs.eztableview;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -29,91 +32,94 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.List;
 
+/**
+ * TODO: JavaDoc
+ *
+ * @param <T>   the type of the objects contained within the EzTableView items list.
+ */
 public class EzTableView<T> extends TableView<T> {
+
+    private class ItemsChangeListener implements ListChangeListener<T> {
+        @Override
+        public void onChanged(Change<? extends T> __) {
+            if (!EzTableView.this.getItems().isEmpty()) {
+                EzTableView.this.getItems().removeListener(this);
+                @SuppressWarnings("unchecked")
+                Class<T> clazz = (Class<T>) EzTableView.this.getItems().getFirst().getClass();
+                EzTableView.this.clazz = clazz;
+                EzTableView.this.createColumns();
+                EzTableView.this.listener = null;
+            }
+        }
+    }
+
     private static final String DEF_NO_CONTENT = "No Content To Show";
     private static final String COL_ORDER_KEY = "colOrderKey";
     private Class<T> clazz;
     private boolean onlyUseAnnotatedProps;
-//    private Map<String, Supplier<Control>> propertyBindings;
+    private ItemsChangeListener listener;
 
+    /**
+     * TODO: JavaDoc
+     */
+    public EzTableView() {
+        this(false);
+    }
+
+    /**
+     * TODO: JavaDoc
+     *
+     * @param onlyUseAnnotatedProps TODO: JavaDoc
+     */
     public EzTableView(boolean onlyUseAnnotatedProps) {
+        this(FXCollections.observableArrayList(), onlyUseAnnotatedProps);
+    }
+
+    /**
+     * TODO: JavaDoc
+     *
+     * @param items                 TODO: JavaDoc
+     * @param onlyUseAnnotatedProps TODO: JavaDoc
+     */
+    public EzTableView(ObservableList<T> items, boolean onlyUseAnnotatedProps) {
+        super(items);
         this.onlyUseAnnotatedProps = onlyUseAnnotatedProps;
-//        this.propertyBindings = new HashMap<>();
-
-        this.itemsProperty().addListener(( _, _, newValue) -> {
-            if (this.clazz == null && newValue != null && !newValue.isEmpty()) {
-                @SuppressWarnings("unchecked")
-                Class<T> clazz = (Class<T>) newValue.getFirst().getClass();
-                this.clazz = clazz;
-            }
-        });
         this.setPlaceholder(new Label(EzTableView.DEF_NO_CONTENT));
-        this.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-    }
-
-//    @SafeVarargs
-    public EzTableView(List<T> data, boolean onlyUseAnnotatedProps) { //, EventHandler<InputEvent> editRequestedHandler,
-//                       Map.Entry<String, Supplier<Control>>... args) {
-
-        this(onlyUseAnnotatedProps);
-        if (data == null || data.isEmpty()) {
-            throw new IllegalArgumentException("Provided argument 'data' should not be null or empty.");
+        if (items == null || items.isEmpty()) {
+            this.listener = new ItemsChangeListener();
+            this.getItems().addListener(this.listener);
+        } else {
+            @SuppressWarnings("unchecked")
+            Class<T> clazz = (Class<T>) items.getFirst().getClass();
+            this.clazz = clazz;
+            this.createColumns();
         }
-        @SuppressWarnings("unchecked")
-        Class<T> clazz = (Class<T>) data.getFirst().getClass();
-        this.clazz = clazz;
-//        Arrays.stream(args).forEach(entry -> this.propertyBindings.put(entry.getKey(), entry.getValue()));
-//        if (editRequestedHandler != null) {
-//            this.setRowFactory(_ -> {
-//                TableRow<T> tableRow = new TableRow<>();
-//                tableRow.setOnTouchStationary(editRequestedHandler);
-//                tableRow.setOnMouseClicked(event -> {
-//                    if (event.getClickCount() == 2 && !tableRow.isEmpty()) {
-//                        editRequestedHandler.handle(event);
-//                    }
-//                });
-//                return tableRow;
-//            });
-//        }
-        this.createColumns();
-        this.getItems().addAll(data);
     }
 
+    /**
+     * TODO: JavaDoc
+     *
+     * @return  TODO: JavaDoc
+     */
     public boolean isOnlyUseAnnotatedProps() {
         return this.onlyUseAnnotatedProps;
     }
 
+    /**
+     * TODO: JavaDoc
+     *
+     * @param onlyUseAnnotatedProps TODO: JavaDoc
+     */
     public void setOnlyUseAnnotatedProps(boolean onlyUseAnnotatedProps) {
         this.onlyUseAnnotatedProps = onlyUseAnnotatedProps;
     }
 
     private void createColumns() {
-//        if (clazz.isRecord()) {
-//            Arrays.stream(clazz.getDeclaredMethods())
-//                .filter(
-//                    method -> Modifier.isPublic(method.getModifiers())
-//                    && method.getParameterCount() == 0
-//                    && !method.getName().equals("toString")
-//                    && !method.getName().equals("hashCode")
-//                )
-//                .forEach(method -> this.getColumns().add(this.createColumn(method)));
-//        } else {
-//            try {
-//                Arrays.stream(Introspector.getBeanInfo(clazz, Object.class).getPropertyDescriptors())
-//                    .map(PropertyDescriptor::getReadMethod)
-//                    .filter(method -> method != null && Modifier.isPublic(method.getModifiers()))
-//                    .forEach(method -> this.getColumns().add(this.createColumn(method)));
-//            } catch (IntrospectionException _) {
-//                this.setPlaceholder(new Label(EzTableView.DEF_NO_CONTENT));
-//            }
-//        }
-
-        if (this.isOnlyUseAnnotatedProps()) {
+        if (this.onlyUseAnnotatedProps) {
             Arrays.stream(this.clazz.getDeclaredMethods())
                 .filter(method -> method.isAnnotationPresent(AssignColumn.class))
-                .filter(AnnotationValidators::validateAssignColumnAnnotation)
+                .filter(AnnotationValidators::validateAssignColumn)
                 .map(this::createColumn)
                 .forEach(this.getColumns()::add);
         } else if (this.clazz.isRecord()) {
@@ -132,21 +138,11 @@ public class EzTableView<T> extends TableView<T> {
         }
         this.getColumns().sort(Comparator.comparingInt(
             column -> (int) column.getProperties().get(EzTableView.COL_ORDER_KEY)));
+        this.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
     }
 
     private <X> TableColumn<T, X> createColumn(Method method) {
         TableColumn<T, X> column = new TableColumn<>();
-//        column.setCellValueFactory(
-//            features -> {
-//                try {
-//                    @SuppressWarnings("unchecked")
-//                    X value = (X) method.invoke(features.getValue());
-//                    return new SimpleObjectProperty<>(value);
-//                } catch (IllegalAccessException | InvocationTargetException e) {
-//                    return null;
-//                }
-//            }
-//        );
         if (method.getDeclaringClass().isRecord()) {
             column.setText(method.getName().substring(0, 1).toUpperCase() + method.getName().substring(1));
         } else if (method.getName().startsWith("get")) {

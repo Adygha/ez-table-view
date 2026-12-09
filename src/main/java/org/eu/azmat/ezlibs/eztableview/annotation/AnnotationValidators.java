@@ -21,8 +21,21 @@ package org.eu.azmat.ezlibs.eztableview.annotation;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
-public class AnnotationValidators {
-    public static boolean validateAssignColumnAnnotation(Method method, boolean isThrowException) {
+/**
+ * TODO: JavaDoc
+ */
+public final class AnnotationValidators {
+
+    private AnnotationValidators() {}
+
+    /**
+     * TODO: JavaDoc
+     *
+     * @param method            TODO: JavaDoc
+     * @param isThrowException  TODO: JavaDoc
+     * @return                  TODO: JavaDoc
+     */
+    public static boolean validateAssignColumn(Method method, boolean isThrowException) {
         if (!method.isAnnotationPresent(AssignColumn.class)
             || !Modifier.isPublic(method.getModifiers())
             || method.getParameterCount() > 0
@@ -36,7 +49,13 @@ public class AnnotationValidators {
         return true;
     }
 
-    public static boolean validateAssignColumnAnnotation(Method method) {
-        return AnnotationValidators.validateAssignColumnAnnotation(method, true);
+    /**
+     * TODO: JavaDoc
+     *
+     * @param method    TODO: JavaDoc
+     * @return          TODO: JavaDoc
+     */
+    public static boolean validateAssignColumn(Method method) {
+        return AnnotationValidators.validateAssignColumn(method, true);
     }
 }
