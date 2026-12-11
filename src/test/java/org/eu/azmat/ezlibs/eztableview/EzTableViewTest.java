@@ -64,8 +64,57 @@ class EzTableViewTest {
         assertEquals(1, ezTableView.getItems().size());
         assertEquals(3, ezTableView.getColumns().size());
         assertEquals("Name", ezTableView.getColumns().getFirst().getText());
-        assertEquals("Age", ezTableView.getColumns().get(1).getText());
-        assertEquals("Single", ezTableView.getColumns().getLast().getText());
+        assertEquals("Single", ezTableView.getColumns().get(1).getText());
+        assertEquals("Age", ezTableView.getColumns().getLast().getText());
+    }
+
+    @Test
+    void ezTableView_UsingRegularAnnotatedArticle_ShouldReflectOnItemsAndColumnsOrder() {
+        EzTableView<AnnotatedArticle> ezTableView = new EzTableView<>(
+            FXCollections.observableArrayList(new AnnotatedArticle("Name", 33, true)), false);
+
+        assertEquals(1, ezTableView.getItems().size());
+        assertEquals(3, ezTableView.getColumns().size());
+        assertEquals("Name", ezTableView.getColumns().getFirst().getText());
+        assertEquals("Single", ezTableView.getColumns().get(1).getText());
+        assertEquals("Age", ezTableView.getColumns().getLast().getText());
+    }
+
+    @Test
+    void setGetOnlyUseAnnotatedProps_WhenCheckAndChange_ShouldReflectOnColumns() {
+        EzTableView<NotFullyAnnotatedArticle> EzTableView = new EzTableView<>();
+        EzTableView<NotFullyAnnotatedRecordArticle> recordEzTableView = new EzTableView<>();
+
+        assertFalse(recordEzTableView.isOnlyUseAnnotatedProps());
+        recordEzTableView.setOnlyUseAnnotatedProps(true);
+        assertTrue(recordEzTableView.isOnlyUseAnnotatedProps());
+        recordEzTableView.getItems().add(new NotFullyAnnotatedRecordArticle("Name", 33, true));
+        assertEquals(2, recordEzTableView.getColumns().size());
+        assertEquals("Name", recordEzTableView.getColumns().getFirst().getText());
+        assertEquals("Age", recordEzTableView.getColumns().getLast().getText());
+
+        assertFalse(EzTableView.isOnlyUseAnnotatedProps());
+        EzTableView.setOnlyUseAnnotatedProps(true);
+        assertTrue(EzTableView.isOnlyUseAnnotatedProps());
+        EzTableView.getItems().add(new NotFullyAnnotatedArticle("Name", 33, true));
+        assertEquals(2, EzTableView.getColumns().size());
+        assertEquals("Name", EzTableView.getColumns().getFirst().getText());
+        assertEquals("Single", EzTableView.getColumns().getLast().getText());
+    }
+
+    @Test
+    void setOnlyUseAnnotatedProps_WhenUsedToChangeAfterPopulatingTable_ShouldThrowException() {
+        EzTableView<NotFullyAnnotatedArticle> ezTableView = new EzTableView<>(
+            FXCollections.observableArrayList(new NotFullyAnnotatedArticle("Name", 44, true)), false);
+
+        assertEquals(1, ezTableView.getItems().size());
+        assertEquals(3, ezTableView.getColumns().size());
+        assertThrowsExactly(IllegalStateException.class, () -> ezTableView.setOnlyUseAnnotatedProps(true));
+        ezTableView.getColumns().clear();
+        assertDoesNotThrow(() -> ezTableView.setOnlyUseAnnotatedProps(true));
+        ezTableView.getItems().add(new NotFullyAnnotatedArticle("Name", 44, true));
+        assertEquals(2, ezTableView.getItems().size());
+        assertEquals(2, ezTableView.getColumns().size());
     }
 
     @Test

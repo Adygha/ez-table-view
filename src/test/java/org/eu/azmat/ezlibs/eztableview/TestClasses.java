@@ -26,7 +26,9 @@ public final class TestClasses {
 
     public record RecordArticle(String name, int age, boolean single) {}
 
-    public record AnnotatedRecordArticle(@AssignColumn(0) String name, @AssignColumn(1) int age, @AssignColumn(2) boolean single) {}
+    public record AnnotatedRecordArticle(@AssignColumn(0) String name, @AssignColumn(2) int age, @AssignColumn(1) boolean single) {}
+
+    public record NotFullyAnnotatedRecordArticle(@AssignColumn(0) String name, @AssignColumn(1) int age, boolean single) {}
 
     @SuppressWarnings("unused")
     public static class Article {
@@ -86,7 +88,7 @@ public final class TestClasses {
             this.name = name;
         }
 
-        @AssignColumn(1)
+        @AssignColumn(2)
         public int getAge() {
             return this.age;
         }
@@ -95,7 +97,97 @@ public final class TestClasses {
             this.age = age;
         }
 
+        @AssignColumn(1)
+        public boolean isSingle() {
+            return this.single;
+        }
+
+        public void setSingle(boolean single) {
+            this.single = single;
+        }
+    }
+
+    @SuppressWarnings("unused")
+    public static class NotFullyAnnotatedArticle {
+        private String name;
+        private int age;
+        private boolean single;
+
+        public NotFullyAnnotatedArticle(String name, int age, boolean single) {
+            this.name = name;
+            this.age = age;
+            this.single = single;
+        }
+
+        @AssignColumn(0)
+        public String getName() {
+            return this.name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public int getAge() {
+            return this.age;
+        }
+
+        public void setAge(int age) {
+            this.age = age;
+        }
+
+        @AssignColumn(1)
+        public boolean isSingle() {
+            return this.single;
+        }
+
+        public void setSingle(boolean single) {
+            this.single = single;
+        }
+    }
+
+    @SuppressWarnings("unused")
+    public static class FullNameArticle {
+        private String firstName;
+        private String lastName;
+        private int age;
+        private boolean single;
+
+        public FullNameArticle(String firstName, String lastName, int age, boolean single) {
+            this.firstName = firstName;
+            this.lastName = lastName;
+            this.age = age;
+            this.single = single;
+        }
+
+        @AssignColumn(value = 0, columnParentHeader = "Full Name")
+        public String getFirstName() {
+            return this.firstName;
+        }
+
+        public void setFirstName(String firstName) {
+            this.firstName = firstName;
+        }
+
+        @AssignColumn(value = 1, columnParentHeader = "Full Name")
+        public String getLastName() {
+            return this.lastName;
+        }
+
+        public void setLastName(String lastName) {
+            this.lastName = lastName;
+        }
+
         @AssignColumn(2)
+        public int getAge() {
+            return this.age;
+        }
+
+        public void setAge(int age) {
+            this.age = age;
+        }
+
+        @AssignColumn(3)
         public boolean isSingle() {
             return this.single;
         }

@@ -43,4 +43,18 @@ public @interface AssignColumn {
      * @return  TODO: JavaDoc
      */
     int value() default AssignColumn.UNORDERED;
+
+    /**
+     * TODO: JavaDoc
+     *
+     * @return  TODO: JavaDoc
+     */
+    String columnHeader() default "";
+
+    /**
+     * TODO: JavaDoc
+     *
+     * @return  TODO: JavaDoc
+     */
+    String columnParentHeader() default "";
 }

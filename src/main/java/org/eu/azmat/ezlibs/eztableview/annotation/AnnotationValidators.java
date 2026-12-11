@@ -31,18 +31,20 @@ public final class AnnotationValidators {
     /**
      * TODO: JavaDoc
      *
-     * @param method            TODO: JavaDoc
-     * @param isThrowException  TODO: JavaDoc
-     * @return                  TODO: JavaDoc
+     * @param method                    TODO: JavaDoc
+     * @param throwException            TODO: JavaDoc
+     * @return                          TODO: JavaDoc
+     * @throws IllegalStateException    when the 'throwException' parameter is true and the method annotated with the
+     *                                  '@AssignColumn' is not public, is a void method, or have any arguments.
      */
-    public static boolean validateAssignColumn(Method method, boolean isThrowException) {
+    public static boolean validateAssignColumn(Method method, boolean throwException) throws IllegalStateException {
         if (!method.isAnnotationPresent(AssignColumn.class)
             || !Modifier.isPublic(method.getModifiers())
             || method.getParameterCount() > 0
             || method.getReturnType().equals(Void.TYPE)) {
-            if (isThrowException) {
-                throw new IllegalStateException("Method annotated with @" + AssignColumn.class.getSimpleName()
-                    + " should be public, return a value, and should not have any argument.");
+            if (throwException) {
+                throw new IllegalStateException(
+                    "Method annotated with '@AssignColumn' should be public, return a value, and not have arguments.");
             }
             return false;
         }
@@ -52,10 +54,12 @@ public final class AnnotationValidators {
     /**
      * TODO: JavaDoc
      *
-     * @param method    TODO: JavaDoc
-     * @return          TODO: JavaDoc
+     * @param method                    TODO: JavaDoc
+     * @return                          TODO: JavaDoc
+     * @throws IllegalStateException    the method annotated with the '@AssignColumn' is not public, is a void method,
+     *                                  or have any arguments.
      */
-    public static boolean validateAssignColumn(Method method) {
+    public static boolean validateAssignColumn(Method method) throws IllegalStateException {
         return AnnotationValidators.validateAssignColumn(method, true);
     }
 }

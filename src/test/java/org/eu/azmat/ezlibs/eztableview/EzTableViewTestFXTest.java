@@ -30,8 +30,6 @@ import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
 import org.testfx.framework.junit5.TestFx;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 import static org.eu.azmat.ezlibs.eztableview.TestClasses.*;
@@ -40,18 +38,18 @@ import static org.testfx.assertions.api.Assertions.assertThat;
 @ExtendWith(ApplicationExtension.class)
 class EzTableViewTestFXTest {
     private AnchorPane root;
-    private EzTableView<AnnotatedArticle> ezTableView;
+    private EzTableView<FullNameArticle> ezTableView;
     private Button button;
     private int i;
     private Random random;
 
     @Start
     private void start(Stage stage) {
-        ObservableList<AnnotatedArticle> data = FXCollections.observableArrayList();
+        ObservableList<FullNameArticle> data = FXCollections.observableArrayList();
         this.random = new Random();
-        data.add(new AnnotatedArticle("Name" + i + " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
-        data.add(new AnnotatedArticle("Name" + i + " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
-        data.add(new AnnotatedArticle("Name" + i + " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
+        data.add(new FullNameArticle("Name" + i, " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
+        data.add(new FullNameArticle("Name" + i, " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
+        data.add(new FullNameArticle("Name" + i, " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
         this.ezTableView = new EzTableView<>(data, true);
         this.button = new Button("Put Table");
         this.root = new AnchorPane(button);
@@ -66,7 +64,7 @@ class EzTableViewTestFXTest {
         AnchorPane.setRightAnchor(this.button, 5.0);
 
         this.root.getChildren().add(this.ezTableView);
-        this.button.setOnAction(_ -> this.ezTableView.getItems().add(new AnnotatedArticle("Name" + i + " Surname" + i++, random.nextInt(20, 100), random.nextBoolean())));
+        this.button.setOnAction(_ -> this.ezTableView.getItems().add(new FullNameArticle("Name" + i, " Surname" + i++, random.nextInt(20, 100), random.nextBoolean())));
         stage.setScene(new Scene(this.root, 800.0, 440.0));
         stage.setAlwaysOnTop(true);
         stage.show();
