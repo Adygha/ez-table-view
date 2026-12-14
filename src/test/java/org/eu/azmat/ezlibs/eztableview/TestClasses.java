@@ -18,19 +18,89 @@
 
 package org.eu.azmat.ezlibs.eztableview;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableMap;
+import javafx.scene.Node;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.layout.AnchorPane;
+import javafx.util.Callback;
 import org.eu.azmat.ezlibs.eztableview.annotation.AssignColumn;
 
+import java.lang.reflect.InvocationTargetException;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.Stream;
+
+@SuppressWarnings("unused")
 public final class TestClasses {
+    public static final Random RAND = new Random();
 
     private TestClasses() {}
 
-    public record RecordArticle(String name, int age, boolean single) {}
+    public static <T> T newOf(Class<T> of) {
 
-    public record AnnotatedRecordArticle(@AssignColumn(0) String name, @AssignColumn(2) int age, @AssignColumn(1) boolean single) {}
+        try {
+            return of.getDeclaredConstructor().newInstance();
+        } catch (InstantiationException | NoSuchMethodException
+                 | InvocationTargetException | IllegalAccessException e) {
 
-    public record NotFullyAnnotatedRecordArticle(@AssignColumn(0) String name, @AssignColumn(1) int age, boolean single) {}
+            throw new RuntimeException(e);
+        }
+    }
 
-    @SuppressWarnings("unused")
+    @SuppressWarnings("unchecked")
+    public static <T> T[] newsOf(Class<T> of, final int count) {
+        return (T[]) Stream.generate(() -> {
+            try {
+                return of.getDeclaredConstructor().newInstance();
+            } catch (InstantiationException | NoSuchMethodException
+                     | InvocationTargetException | IllegalAccessException e) {
+                throw new RuntimeException(e);
+            }
+        }).limit(count).toArray();
+    }
+
+    public static <T> EzTableView<T> prepTable(
+        Class<T> clazz,
+        int count,
+        boolean onlyUseAnnotatedProps,
+        ObservableMap<String, Callback<TableColumn<T, Object>, TableCell<T, Object>>> factories) {
+
+        return new EzTableView<>(
+            FXCollections.observableArrayList(newsOf(clazz, count)), onlyUseAnnotatedProps, factories);
+    }
+
+    public static void setAnchors(Node node, Double topOffset, Double bottomOffset, Double leftOffset, Double rightOffset) {
+        AnchorPane.setTopAnchor(node, topOffset);
+        AnchorPane.setBottomAnchor(node, bottomOffset);
+        AnchorPane.setLeftAnchor(node, leftOffset);
+        AnchorPane.setRightAnchor(node, rightOffset);
+    }
+
+    public record RecordArticle(String name, int age, boolean single) {
+        public RecordArticle() {
+            this("Name" + RAND.nextInt(Integer.MAX_VALUE), RAND.nextInt(20, 100), RAND.nextBoolean());
+        }
+    }
+
+    public record AnnotatedRecordArticle(
+        @AssignColumn(0) String name, @AssignColumn(2) int age, @AssignColumn(1) boolean single) {
+
+        public AnnotatedRecordArticle() {
+            this("Name" + RAND.nextInt(Integer.MAX_VALUE), RAND.nextInt(20, 100), RAND.nextBoolean());
+        }
+    }
+
+    public record NotFullyAnnotatedRecordArticle(
+        @AssignColumn(0) String name, @AssignColumn(1) int age, boolean single) {
+
+        public NotFullyAnnotatedRecordArticle() {
+            this("Name" + RAND.nextInt(Integer.MAX_VALUE), RAND.nextInt(20, 100), RAND.nextBoolean());
+        }
+    }
+
     public static class Article {
         private String name;
         private int age;
@@ -40,6 +110,10 @@ public final class TestClasses {
             this.name = name;
             this.age = age;
             this.single = single;
+        }
+
+        public Article() {
+            this("Name" + RAND.nextInt(Integer.MAX_VALUE), RAND.nextInt(20, 100), RAND.nextBoolean());
         }
 
         public String getName() {
@@ -67,7 +141,6 @@ public final class TestClasses {
         }
     }
 
-    @SuppressWarnings("unused")
     public static class AnnotatedArticle {
         private String name;
         private int age;
@@ -77,6 +150,10 @@ public final class TestClasses {
             this.name = name;
             this.age = age;
             this.single = single;
+        }
+
+        public AnnotatedArticle() {
+            this("Name" + RAND.nextInt(Integer.MAX_VALUE), RAND.nextInt(20, 100), RAND.nextBoolean());
         }
 
         @AssignColumn(0)
@@ -107,7 +184,6 @@ public final class TestClasses {
         }
     }
 
-    @SuppressWarnings("unused")
     public static class NotFullyAnnotatedArticle {
         private String name;
         private int age;
@@ -117,6 +193,10 @@ public final class TestClasses {
             this.name = name;
             this.age = age;
             this.single = single;
+        }
+
+        public NotFullyAnnotatedArticle() {
+            this("Name" + RAND.nextInt(Integer.MAX_VALUE), RAND.nextInt(20, 100), RAND.nextBoolean());
         }
 
         @AssignColumn(0)
@@ -146,7 +226,6 @@ public final class TestClasses {
         }
     }
 
-    @SuppressWarnings("unused")
     public static class FullNameArticle {
         private String firstName;
         private String lastName;
@@ -158,6 +237,11 @@ public final class TestClasses {
             this.lastName = lastName;
             this.age = age;
             this.single = single;
+        }
+
+        public FullNameArticle() {
+            this("FirstName" + RAND.nextInt(Integer.MAX_VALUE), "LastName" + RAND.nextInt(Integer.MAX_VALUE),
+                RAND.nextInt(20, 100), RAND.nextBoolean());
         }
 
         @AssignColumn(value = 0, columnParentHeader = "Full Name")
@@ -197,7 +281,6 @@ public final class TestClasses {
         }
     }
 
-    @SuppressWarnings("unused")
     public static class BogusAnnotated {
 
         @AssignColumn(0)
@@ -243,5 +326,83 @@ public final class TestClasses {
         public boolean getBogusNoAnnotation() {
             return true;
         }
+    }
+
+    public static class NestedArticle {
+        private String name;
+        private int age;
+        private final List<RecordArticle> children;
+
+        public NestedArticle(String name, int age, List<RecordArticle> children) {
+            this.name = name;
+            this.age = age;
+            this.children = children;
+        }
+
+        public NestedArticle() {
+            this("Name" + RAND.nextInt(Integer.MAX_VALUE), RAND.nextInt(20, 100),
+                List.of(newOf(RecordArticle.class), newOf(RecordArticle.class), newOf(RecordArticle.class)));
+        }
+
+        @AssignColumn(0)
+        public String getName() {
+            return this.name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        @AssignColumn(1)
+        public int getAge() {
+            return this.age;
+        }
+
+        public void setAge(int age) {
+            this.age = age;
+        }
+
+        @AssignColumn(2)
+        public List<RecordArticle> getChildren() {
+            return this.children;
+        }
+    }
+
+    public static <T> TableCell<T, Object> ageCellFactory(TableColumn<T, Object> column) {
+        return new TableCell<>() {
+            @Override
+            protected void updateItem(Object item, boolean empty) {
+                super.updateItem(item, empty);
+                this.setText(null);
+                if (empty) {
+                    this.setGraphic(null);
+                } else {
+                    CheckBox checkBox = new CheckBox();
+                    checkBox.setDisable(true);
+                    this.setGraphic(checkBox);
+                }
+            }
+        };
+    }
+
+    public static <T> TableCell<T, Object> childrenCellFactory(TableColumn<T, Object> column) {
+        return new TableCell<>() {
+            @Override
+            protected void updateItem(Object item, boolean empty) {
+                super.updateItem(item, empty);
+                this.setText(null);
+                if (empty) {
+                    this.setGraphic(null);
+                } else {
+                    @SuppressWarnings("unchecked")
+                    EzTableView<RecordArticle> insideTable = new EzTableView<>(
+                        FXCollections.observableList((List<RecordArticle>) item));
+                    insideTable.setMinHeight(110.0);
+                    insideTable.setPrefHeight(110.0);
+                    insideTable.setMaxHeight(200.0);
+                    this.setGraphic(insideTable);
+                }
+            }
+        };
     }
 }

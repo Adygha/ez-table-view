@@ -19,64 +19,111 @@
 package org.eu.azmat.ezlibs.eztableview;
 
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
+import javafx.collections.ObservableMap;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
+import javafx.util.Callback;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
 import org.testfx.framework.junit5.TestFx;
 
-import java.util.Random;
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.eu.azmat.ezlibs.eztableview.TestClasses.*;
-import static org.testfx.assertions.api.Assertions.assertThat;
+import static org.testfx.assertions.api.Assertions.*;
 
 @ExtendWith(ApplicationExtension.class)
 class EzTableViewTestFXTest {
+    private static final String BUT_ID = "actionButton";
     private AnchorPane root;
-    private EzTableView<FullNameArticle> ezTableView;
-    private Button button;
-    private int i;
-    private Random random;
 
     @Start
     private void start(Stage stage) {
-        ObservableList<FullNameArticle> data = FXCollections.observableArrayList();
-        this.random = new Random();
-        data.add(new FullNameArticle("Name" + i, " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
-        data.add(new FullNameArticle("Name" + i, " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
-        data.add(new FullNameArticle("Name" + i, " Surname" + i++, random.nextInt(20, 100), random.nextBoolean()));
-        this.ezTableView = new EzTableView<>(data, true);
-        this.button = new Button("Put Table");
-        this.root = new AnchorPane(button);
-
-        AnchorPane.setTopAnchor(this.ezTableView, 5.0);
-        AnchorPane.setLeftAnchor(this.ezTableView, 5.0);
-        AnchorPane.setBottomAnchor(this.ezTableView, 50.0);
-        AnchorPane.setRightAnchor(this.ezTableView, 5.0);
-
-        AnchorPane.setLeftAnchor(this.button, 5.0);
-        AnchorPane.setBottomAnchor(this.button, 5.0);
-        AnchorPane.setRightAnchor(this.button, 5.0);
-
-        this.root.getChildren().add(this.ezTableView);
-        this.button.setOnAction(_ -> this.ezTableView.getItems().add(new FullNameArticle("Name" + i, " Surname" + i++, random.nextInt(20, 100), random.nextBoolean())));
+        this.root = new AnchorPane();
         stage.setScene(new Scene(this.root, 800.0, 440.0));
         stage.setAlwaysOnTop(true);
         stage.show();
     }
 
+    private void prepButton(FxRobot robot, EventHandler<ActionEvent> handler) {
+        Button button = new Button("Action");
+        button.setId(BUT_ID);
+        button.setOnAction(handler);
+        setAnchors(button, null, 5.0, 10.0, 10.0);
+        robot.interact(() -> this.root.getChildren().add(button));
+    }
+
     @TestFx
-    void ezTableView_VariedTest(FxRobot robot) {
+    void ezTableView_WhenNormalOperationWithNestedColumns_ShouldReflectOnItemsAndColumns(FxRobot robot) {
+        EzTableView<FullNameArticle> ezTable = prepTable(FullNameArticle.class, 3, false, null);
+        setAnchors(ezTable, 5.0, 50.0, 5.0, 5.0);
+        this.prepButton(robot, _ -> ezTable.getItems().add(newOf(FullNameArticle.class)));
+        robot.interact(() -> this.root.getChildren().add(ezTable));
+
         assertThat(this.root).hasExactlyNumChildren(2);
-        assertThat(this.ezTableView).hasExactlyNumRows(i);
-        robot.clickOn(this.button);
-        assertThat(this.ezTableView).hasExactlyNumRows(i);
-        robot.clickOn(this.button);
-        assertThat(this.ezTableView).hasExactlyNumRows(i);
+        assertThat(ezTable).hasExactlyNumRows(3)
+            .hasTableCell(ezTable.getItems().getFirst().getFirstName())
+            .hasTableCell(ezTable.getItems().getLast().getLastName());
+        robot.clickOn("#" + BUT_ID);
+        assertThat(ezTable).hasExactlyNumRows(4)
+            .hasTableCell(ezTable.getItems().getLast().getFirstName())
+            .hasTableCell(ezTable.getItems().getLast().getLastName());
+        robot.clickOn("#" + BUT_ID);
+        assertThat(ezTable).hasExactlyNumRows(5)
+            .hasTableCell(ezTable.getItems().getLast().getFirstName())
+            .hasTableCell(ezTable.getItems().getLast().getLastName());
+    }
+
+    @TestFx
+    void setGetCellFactories_WhenRegularAndFaulty_ShouldReflectOnItemsColumnsAndThrowProperExceptions(FxRobot robot) {
+        ObservableMap<String, Callback<TableColumn<NestedArticle, Object>, TableCell<NestedArticle, Object>>>
+            factories = FXCollections.observableMap(HashMap.newHashMap(NestedArticle.class.getDeclaredFields().length));
+        factories.put("age",TestClasses::ageCellFactory);
+        EzTableView<NestedArticle> ezTable = prepTable(NestedArticle.class, 2, false, factories);
+        this.prepButton(robot, _ -> {
+            ezTable.getItems().add(newOf(NestedArticle.class));
+            ezTable.scrollTo(ezTable.getColumns().size() - 1);
+        });
+        setAnchors(ezTable, 5.0, 50.0, 5.0, 5.0);
+        robot.interact(() -> this.root.getChildren().add(ezTable));
+
+        assertThat(ezTable.getCellFactories()).hasSameHashCodeAs(factories);
+        assertThat(ezTable).hasExactlyNumRows(2);
+        assertThat(ezTable.getColumns()).hasSize(3);
+        assertThatIllegalStateException()
+            .isThrownBy(() -> ezTable.setCellFactories(factories))
+            .withMessageEndingWith("populated with columns.");
+        robot.interact(ezTable.getColumns()::clear);
+        assertThat(ezTable).hasExactlyNumRows(2);
+        assertThat(ezTable.getColumns()).isEmpty();
+        factories.put("children", TestClasses::childrenCellFactory);
+        assertThatNoException().isThrownBy(
+            () -> ezTable.setCellFactories(FXCollections.observableMap(Map.copyOf(factories)), true));
+        robot.clickOn("#" + BUT_ID);
+        assertThat(ezTable).hasExactlyNumRows(3).hasTableCell(ezTable.getItems().getLast().getName());
+        robot.clickOn("#" + BUT_ID);
+        assertThat(ezTable).hasExactlyNumRows(4).hasTableCell(ezTable.getItems().getLast().getName());
+        robot.interact(() -> {
+            ezTable.getItems().clear();
+            ezTable.getColumns().clear();
+        });
+        assertThat(ezTable).hasExactlyNumRows(0);
+        robot.clickOn("#" + BUT_ID);
+        assertThat(ezTable).hasExactlyNumRows(1).hasTableCell(ezTable.getItems().getLast().getName());
+        robot.clickOn("#" + BUT_ID);
+        assertThat(ezTable).hasExactlyNumRows(2).hasTableCell(ezTable.getItems().getLast().getName());
+        robot.clickOn("#" + BUT_ID);
+        assertThat(ezTable).hasExactlyNumRows(3).hasTableCell(ezTable.getItems().getLast().getName());
+        robot.clickOn("#" + BUT_ID);
+        assertThat(ezTable).hasExactlyNumRows(4).hasTableCell(ezTable.getItems().getLast().getName());
     }
 }
