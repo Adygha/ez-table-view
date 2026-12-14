@@ -16,13 +16,11 @@
  * POSSIBILITY OF SUCH DAMAGE.
  ********************************************************************************/
 
-rootProject.name = "ez-table-view"
+rootProject.name = providers.gradleProperty("projName").get()
 
 pluginManagement {
-    val modulePluginVersion = providers.gradleProperty("modulePluginVersion").get()
-    val javaFxPluginVersion = providers.gradleProperty("javaFxPluginVersion").get()
     plugins {
-        id("org.javamodularity.moduleplugin").version(modulePluginVersion)
-        id("org.openjfx.javafxplugin").version(javaFxPluginVersion)
+        id("org.javamodularity.moduleplugin").version(providers.gradleProperty("modulePluginVersion").get())
+        id("org.openjfx.javafxplugin").version(providers.gradleProperty("javaFxPluginVersion").get())
     }
 }
