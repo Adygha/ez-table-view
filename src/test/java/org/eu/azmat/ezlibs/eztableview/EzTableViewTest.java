@@ -19,12 +19,17 @@
 package org.eu.azmat.ezlibs.eztableview;
 
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableMap;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.util.Callback;
 import org.eu.azmat.ezlibs.eztableview.annotation.AnnotationValidators;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 
 import java.util.Arrays;
+import java.util.HashMap;
 
 import static org.eu.azmat.ezlibs.eztableview.TestClasses.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,87 +39,108 @@ class EzTableViewTest {
 
     @Test
     void ezTableView_UsingRegularArticle_ShouldReflectOnItemsAndColumns() {
-        EzTableView<Article> ezTableView = new EzTableView<>(
-            FXCollections.observableArrayList(new Article("Name", 44, true)), false);
+        EzTableView<Article> ezTable = prepTable(Article.class, 1, false, null);
 
-        assertEquals(1, ezTableView.getItems().size());
-        assertEquals(3, ezTableView.getColumns().size());
-        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Name")).count());
-        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Age")).count());
-        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Single")).count());
+        assertEquals(1, ezTable.getItems().size());
+        assertEquals(3, ezTable.getColumns().size());
+        assertEquals(1, ezTable.getColumns().stream().filter(column -> column.getText().equals("Name")).count());
+        assertEquals(1, ezTable.getColumns().stream().filter(column -> column.getText().equals("Age")).count());
+        assertEquals(1, ezTable.getColumns().stream().filter(column -> column.getText().equals("Single")).count());
     }
 
     @Test
     void ezTableView_UsingRegularRecordArticle_ShouldReflectOnItemsAndColumns() {
-        EzTableView<RecordArticle> ezTableView = new EzTableView<>(
-            FXCollections.observableArrayList(new RecordArticle("Name", 33, true)), false);
+        EzTableView<RecordArticle> ezTable = prepTable(RecordArticle.class, 1, false, null);
 
-        assertEquals(1, ezTableView.getItems().size());
-        assertEquals(3, ezTableView.getColumns().size());
-        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Name")).count());
-        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Age")).count());
-        assertEquals(1, ezTableView.getColumns().stream().filter(column -> column.getText().equals("Single")).count());
+        assertEquals(1, ezTable.getItems().size());
+        assertEquals(3, ezTable.getColumns().size());
+        assertEquals(1, ezTable.getColumns().stream().filter(column -> column.getText().equals("Name")).count());
+        assertEquals(1, ezTable.getColumns().stream().filter(column -> column.getText().equals("Age")).count());
+        assertEquals(1, ezTable.getColumns().stream().filter(column -> column.getText().equals("Single")).count());
     }
 
     @Test
     void ezTableView_UsingRegularAnnotatedRecordArticle_ShouldReflectOnItemsAndColumnsOrder() {
-        EzTableView<AnnotatedRecordArticle> ezTableView = new EzTableView<>(
-            FXCollections.observableArrayList(new AnnotatedRecordArticle("Name", 33, true)), false);
+        EzTableView<AnnotatedRecordArticle> ezTable = prepTable(AnnotatedRecordArticle.class, 1, false, null);
 
-        assertEquals(1, ezTableView.getItems().size());
-        assertEquals(3, ezTableView.getColumns().size());
-        assertEquals("Name", ezTableView.getColumns().getFirst().getText());
-        assertEquals("Single", ezTableView.getColumns().get(1).getText());
-        assertEquals("Age", ezTableView.getColumns().getLast().getText());
+        assertEquals(1, ezTable.getItems().size());
+        assertEquals(3, ezTable.getColumns().size());
+        assertEquals("Name", ezTable.getColumns().getFirst().getText());
+        assertEquals("Single", ezTable.getColumns().get(1).getText());
+        assertEquals("Age", ezTable.getColumns().getLast().getText());
     }
 
     @Test
     void ezTableView_UsingRegularAnnotatedArticle_ShouldReflectOnItemsAndColumnsOrder() {
-        EzTableView<AnnotatedArticle> ezTableView = new EzTableView<>(
-            FXCollections.observableArrayList(new AnnotatedArticle("Name", 33, true)), false);
+        EzTableView<AnnotatedArticle> ezTable = prepTable(AnnotatedArticle.class, 1, false, null);
 
-        assertEquals(1, ezTableView.getItems().size());
-        assertEquals(3, ezTableView.getColumns().size());
-        assertEquals("Name", ezTableView.getColumns().getFirst().getText());
-        assertEquals("Single", ezTableView.getColumns().get(1).getText());
-        assertEquals("Age", ezTableView.getColumns().getLast().getText());
+        assertEquals(1, ezTable.getItems().size());
+        assertEquals(3, ezTable.getColumns().size());
+        assertEquals("Name", ezTable.getColumns().getFirst().getText());
+        assertEquals("Single", ezTable.getColumns().get(1).getText());
+        assertEquals("Age", ezTable.getColumns().getLast().getText());
     }
 
     @Test
     void setGetOnlyUseAnnotatedProps_WhenCheckAndChange_ShouldReflectOnColumns() {
-        EzTableView<NotFullyAnnotatedArticle> EzTableView = new EzTableView<>();
-        EzTableView<NotFullyAnnotatedRecordArticle> recordEzTableView = new EzTableView<>();
+        EzTableView<NotFullyAnnotatedRecordArticle> recordEzTable = new EzTableView<>();
+        EzTableView<NotFullyAnnotatedArticle> ezTable = new EzTableView<>();
 
-        assertFalse(recordEzTableView.isOnlyUseAnnotatedProps());
-        recordEzTableView.setOnlyUseAnnotatedProps(true);
-        assertTrue(recordEzTableView.isOnlyUseAnnotatedProps());
-        recordEzTableView.getItems().add(new NotFullyAnnotatedRecordArticle("Name", 33, true));
-        assertEquals(2, recordEzTableView.getColumns().size());
-        assertEquals("Name", recordEzTableView.getColumns().getFirst().getText());
-        assertEquals("Age", recordEzTableView.getColumns().getLast().getText());
+        assertFalse(recordEzTable.isOnlyUseAnnotatedProps());
+        recordEzTable.setOnlyUseAnnotatedProps(true);
+        assertTrue(recordEzTable.isOnlyUseAnnotatedProps());
+        recordEzTable.getItems().add(newOf(NotFullyAnnotatedRecordArticle.class));
+        assertEquals(2, recordEzTable.getColumns().size());
+        assertEquals("Name", recordEzTable.getColumns().getFirst().getText());
+        assertEquals("Age", recordEzTable.getColumns().getLast().getText());
 
-        assertFalse(EzTableView.isOnlyUseAnnotatedProps());
-        EzTableView.setOnlyUseAnnotatedProps(true);
-        assertTrue(EzTableView.isOnlyUseAnnotatedProps());
-        EzTableView.getItems().add(new NotFullyAnnotatedArticle("Name", 33, true));
-        assertEquals(2, EzTableView.getColumns().size());
-        assertEquals("Name", EzTableView.getColumns().getFirst().getText());
-        assertEquals("Single", EzTableView.getColumns().getLast().getText());
+        assertFalse(ezTable.isOnlyUseAnnotatedProps());
+        ezTable.setOnlyUseAnnotatedProps(true);
+        assertTrue(ezTable.isOnlyUseAnnotatedProps());
+        ezTable.getItems().add(newOf(NotFullyAnnotatedArticle.class));
+        assertEquals(2, ezTable.getColumns().size());
+        assertEquals("Name", ezTable.getColumns().getFirst().getText());
+        assertEquals("Single", ezTable.getColumns().getLast().getText());
     }
 
     @Test
     void setOnlyUseAnnotatedProps_WhenUsedToChangeAfterPopulatingTable_ShouldThrowException() {
-        EzTableView<NotFullyAnnotatedArticle> ezTableView = new EzTableView<>(
-            FXCollections.observableArrayList(new NotFullyAnnotatedArticle("Name", 44, true)), false);
+        EzTableView<NotFullyAnnotatedArticle> ezTable = prepTable(NotFullyAnnotatedArticle.class, 2, true, null);
 
-        assertEquals(1, ezTableView.getItems().size());
-        assertEquals(3, ezTableView.getColumns().size());
-        assertThrowsExactly(IllegalStateException.class, () -> ezTableView.setOnlyUseAnnotatedProps(true));
-        ezTableView.getColumns().clear();
-        assertDoesNotThrow(() -> ezTableView.setOnlyUseAnnotatedProps(true));
-        ezTableView.getItems().add(new NotFullyAnnotatedArticle("Name", 44, true));
-        assertEquals(2, ezTableView.getItems().size());
-        assertEquals(2, ezTableView.getColumns().size());
+        assertEquals(2, ezTable.getItems().size());
+        assertEquals(2, ezTable.getColumns().size());
+        assertThrowsExactly(IllegalStateException.class, () -> ezTable.setOnlyUseAnnotatedProps(false));
+        ezTable.getColumns().clear();
+        assertDoesNotThrow(() -> ezTable.setOnlyUseAnnotatedProps(false));
+        ezTable.getItems().add(newOf(NotFullyAnnotatedArticle.class));
+        assertEquals(3, ezTable.getItems().size());
+        assertEquals(3, ezTable.getColumns().size());
+    }
+
+    @Test
+    void setCellFactories_WhenPopulatedWithColumns_ShouldThrowException() {
+        EzTableView<Article> ezTable = prepTable(Article.class, 1, false, null);
+        ObservableMap<String, Callback<TableColumn<Article, Object>, TableCell<Article, Object>>>
+            factories = FXCollections.observableMap(HashMap.newHashMap(Article.class.getDeclaredFields().length));
+
+        factories.put("age",TestClasses::ageCellFactory);
+        assertTrue(
+            assertThrowsExactly(IllegalStateException.class, () -> ezTable.setCellFactories(factories))
+                .getMessage().endsWith("populated with columns.")
+        );
+    }
+
+    @Test
+    void setCellFactories_WhenForcedOnNeverPopulated_ShouldThrowException() {
+        EzTableView<Article> ezTable = new EzTableView<>();
+        ObservableMap<String, Callback<TableColumn<Article, Object>, TableCell<Article, Object>>>
+            factories = FXCollections.observableMap(HashMap.newHashMap(Article.class.getDeclaredFields().length));
+
+        factories.put("age",TestClasses::ageCellFactory);
+        assertTrue(
+            assertThrowsExactly(IllegalStateException.class, () -> ezTable.setCellFactories(factories, true))
+                .getMessage().endsWith("never populated by elemnts/rows.")
+        );
     }
 
     @Test
