@@ -22,18 +22,22 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
 /**
- * TODO: JavaDoc
+ * This class consists of static methods to validate the placement of the '@AssignColumn' annotation.
  */
 public final class AnnotationValidators {
 
     private AnnotationValidators() {}
 
     /**
-     * TODO: JavaDoc
+     * Validate the specified method (or record-component's accessor method) for proper placement of the '@AssignColumn'
+     * annotation. If the 'throwException' options is 'true', an 'IllegalStateException' will be thrown if the
+     * validation fails; otherwise 'false' to just return a boolean informing if the validation passes or not.
      *
-     * @param method                    TODO: JavaDoc
-     * @param throwException            TODO: JavaDoc
-     * @return                          TODO: JavaDoc
+     * @param method                    the method (or record-component's accessor method) to check if its placement of
+     *                                  the '@AssignColumn' annotation is proper.
+     * @param throwException            'true' to throw an 'IllegalStateException' if the validation fails; otherwise
+     *                                  'false' to just return a boolean informing if the validation passed or not.
+     * @return                          'true' if the validation passes; otherwise 'false'.
      * @throws IllegalStateException    when the 'throwException' parameter is true and the method annotated with the
      *                                  '@AssignColumn' is not public, is a void method, or have any arguments.
      */
@@ -42,6 +46,7 @@ public final class AnnotationValidators {
             || !Modifier.isPublic(method.getModifiers())
             || method.getParameterCount() > 0
             || method.getReturnType().equals(Void.TYPE)) {
+
             if (throwException) {
                 throw new IllegalStateException(
                     "Method annotated with '@AssignColumn' should be public, return a value, and not have arguments.");
@@ -52,10 +57,14 @@ public final class AnnotationValidators {
     }
 
     /**
-     * TODO: JavaDoc
+     * Validate the specified method (or record-component's accessor method) for proper placement of the '@AssignColumn'
+     * annotation. An 'IllegalStateException' will be thrown if the validation fails; otherwise, 'true' will be returned
+     * if the validation passes.
      *
-     * @param method                    TODO: JavaDoc
-     * @return                          TODO: JavaDoc
+     * @param method                    the method (or record-component's accessor method) to check if its placement of
+     *                                  the '@AssignColumn' annotation is proper.
+     * @return                          only 'true' if the validation passes (no 'false' is returned since an
+     *                                  'IllegalStateException' will be thrown if the validation fails).
      * @throws IllegalStateException    the method annotated with the '@AssignColumn' is not public, is a void method,
      *                                  or have any arguments.
      */

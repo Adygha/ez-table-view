@@ -18,6 +18,7 @@
 
 package org.eu.azmat.ezlibs.eztableview;
 
+import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
@@ -37,13 +38,13 @@ import java.lang.reflect.Modifier;
 import java.lang.reflect.RecordComponent;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
+import java.util.List;
 
 /**
- * TODO: JavaDoc
+ * An easy table view control that is used to auto-create and auto-organize its columns (and its cells when specified)
+ * based on the objects/items/beans that are used to populate it.
  *
- * @param <T>   the type of the objects contained within the EzTableView items list.
+ * @param <T>   the type of the objects/items/beans that are used to populate the 'EzTableView' items list.
  */
 public class EzTableView<T> extends TableView<T> {
     private static final String DEF_NO_CONTENT = "No Content To Show";
@@ -53,46 +54,58 @@ public class EzTableView<T> extends TableView<T> {
     private ObservableMap<String, Callback<TableColumn<T, Object>, TableCell<T, Object>>> cellFactories;
 
     /**
-     * TODO: JavaDoc
+     * The default constructor with an empty items list.
      */
     public EzTableView() {
         this(false);
     }
 
     /**
-     * TODO: JavaDoc
+     * The constructor with an empty items list that specifies if only the '@AssignColumn' annotated object/item/bean
+     * properties will be used to create new columns.
      *
-     * @param onlyUseAnnotatedProps TODO: JavaDoc
+     * @param onlyUseAnnotatedProps 'true' to specify that only the '@AssignColumn' annotated object/item/bean
+     *                              properties will be used to create new columns. Otherwise, 'false', where all the
+     *                              populating object/item/bean properties will be used to auto-create new column.
      */
     public EzTableView(boolean onlyUseAnnotatedProps) {
         this(FXCollections.observableArrayList(), onlyUseAnnotatedProps);
     }
 
     /**
-     * TODO: JavaDoc
+     * The constructor that specifies the items list for the objects/items/beans that will populate this new table.
      *
-     * @param items TODO: JavaDoc
+     * @param items the items list for the objects/items/beans that will populate this new table.
      */
     public EzTableView(ObservableList<T> items) {
         this(items, false);
     }
 
     /**
-     * TODO: JavaDoc
+     * The constructor that specifies the items list for the objects/items/beans that will populate this new table, and
+     * also specifies if only the '@AssignColumn' annotated object/item/bean properties will be used to create new
+     * columns.
      *
-     * @param items                 TODO: JavaDoc
-     * @param onlyUseAnnotatedProps TODO: JavaDoc
+     * @param items                 the items list for the objects/items/beans that will populate this new table.
+     * @param onlyUseAnnotatedProps 'true' to specify that only the '@AssignColumn' annotated object/item/bean
+     *                              properties will be used to create new columns. Otherwise, 'false', where all the
+     *                              populating object/item/bean properties will be used to auto-create new column.
      */
     public EzTableView(ObservableList<T> items, boolean onlyUseAnnotatedProps) {
         this(items, onlyUseAnnotatedProps, null);
     }
 
     /**
-     * TODO: JavaDoc
+     * The more detailed constructor for the new 'EzTableView' object. It specifies the list of objects/beans/items, the
+     * option to only use the '@AssignColumn' annotated object/item/bean properties will be used to create new columns,
+     * and the cell factories to auto-create cells for the object/item/bean properties.
      *
-     * @param items                 TODO: JavaDoc
-     * @param onlyUseAnnotatedProps TODO: JavaDoc
-     * @param cellFactories         TODO: JavaDoc
+     * @param items                 the items list for the objects/items/beans that will populate this new table.
+     * @param onlyUseAnnotatedProps 'true' to specify that only the '@AssignColumn' annotated object/item/bean
+     *                              properties will be used to create new columns. Otherwise, 'false', where all the
+     *                              populating object/item/bean properties will be used to auto-create new column.
+     * @param cellFactories         an observable map containing the cell factories used to auto-create cells for the
+     *                              object/item/bean properties.
      */
     public EzTableView(ObservableList<T> items,
                        boolean onlyUseAnnotatedProps,
@@ -119,22 +132,24 @@ public class EzTableView<T> extends TableView<T> {
                 this.createColumns();
             }
         });
-        this.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
     }
 
     /**
-     * TODO: JavaDoc
+     * Gets cell factories used to auto-create cells for the object/item/bean properties for this 'EzTableView' object.
      *
-     * @return  TODO: JavaDoc
+     * @return  the cell factories used to auto-create cells for the object/item/bean properties.
      */
     public ObservableMap<String, Callback<TableColumn<T, Object>, TableCell<T, Object>>> getCellFactories() {
         return this.cellFactories;
     }
 
     /**
-     * TODO: JavaDoc
+     * Sets cell factories used to auto-create cells for the object/item/bean properties for this 'EzTableView' object.
+     * Cannot use this setter while this 'EzTableView' object is populated with column, or-else 'IllegalStateException'
+     * will be thrown.
      *
-     * @param cellFactories             TODO: JavaDoc
+     * @param cellFactories             an observable map containing the new cell factories used to auto-create cells
+     *                                  for the object/item/bean properties for this 'EzTableView' object.
      * @throws IllegalStateException    when setting new cell-factories while this 'EzTableView' object is populated
      *                                  with columns.
      */
@@ -146,13 +161,19 @@ public class EzTableView<T> extends TableView<T> {
     }
 
     /**
-     * TODO: JavaDoc
+     * Sets cell factories used to auto-create cells for the object/item/bean properties for this 'EzTableView' object,
+     * with an option to force creating new column with cells based on the contents of the new cell factories. The
+     * 'IllegalStateException' will be thrown when using this setter while this 'EzTableView' object is populated with
+     * column. Thw 'IllegalStateException' will also be thrown when 'forceNewColumns' was used (set as 'true') to force
+     * column creation if this 'EzTableView' object was never populated by items/rows before.
      *
-     * @param cellFactories             TODO: JavaDoc
-     * @param forceNewColumns           TODO: JavaDoc
+     * @param cellFactories             an observable map containing the new cell factories used to auto-create cells
+     *                                  for the object/item/bean properties.
+     * @param forceNewColumns           'true' to force the creation of new column with the newly provided cell
+     *                                  factories; otherwise 'false'.
      * @throws IllegalStateException    when setting new cell-factories while this 'EzTableView' object is populated
      *                                  with columns; or when 'forceNewColumns' was used to force column creation if
-     *                                  this 'EzTableView' object was never populated by elemnts/rows before.
+     *                                  this 'EzTableView' object was never populated by items/rows before.
      */
     public void setCellFactories(
             ObservableMap<String, Callback<TableColumn<T, Object>, TableCell<T, Object>>> cellFactories,
@@ -163,7 +184,7 @@ public class EzTableView<T> extends TableView<T> {
                 "Cannot set new cell-factories while this EzTableView object is populated with columns.");
         } else if (forceNewColumns && this.clazz == null) {
             throw new IllegalStateException(
-                "Cannot force column creation if this EzTableView object was never populated by elemnts/rows.");
+                "Cannot force column creation if this EzTableView object was never populated by items/rows.");
         }
         this.cellFactories = FXCollections.unmodifiableObservableMap(cellFactories);
         if (forceNewColumns /* && this.clazz != null */ ) {
@@ -172,18 +193,22 @@ public class EzTableView<T> extends TableView<T> {
     }
 
     /**
-     * TODO: JavaDoc
+     * Checks the option to only use the '@AssignColumn' annotated object/item/bean properties when creating columns.
      *
-     * @return  TODO: JavaDoc
+     * @return  'true' when the option is set to only use the '@AssignColumn' annotated object/item/bean properties when
+     *          creating new columns, or-else 'false'.
      */
     public boolean isOnlyUseAnnotatedProps() {
         return this.onlyUseAnnotatedProps;
     }
 
     /**
-     * TODO: JavaDoc
+     * Sets the option to only use the '@AssignColumn' annotated object/item/bean properties when creating new columns.
+     * The 'IllegalStateException' will be thrown when this setter is invoked while this 'EzTableView' object already
+     * has columns.
      *
-     * @param onlyUseAnnotatedProps     TODO: JavaDoc
+     * @param onlyUseAnnotatedProps     'true' to set the option to only use the '@AssignColumn' annotated
+     *                                  object/item/bean properties when creating new columns, or-else 'false'.
      * @throws IllegalStateException    when invoked while this 'EzTableView' object already has columns.
      */
     public void setOnlyUseAnnotatedProps(boolean onlyUseAnnotatedProps) throws IllegalStateException {
@@ -195,35 +220,40 @@ public class EzTableView<T> extends TableView<T> {
     }
 
     private void createColumns() {
-        Stream<Method> methodStream = this.onlyUseAnnotatedProps
+        var policy = this.getColumnResizePolicy();
+        this.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        List<Method> methods = this.onlyUseAnnotatedProps
             ? Arrays.stream(this.clazz.getDeclaredMethods())
                 .filter(method -> method.isAnnotationPresent(AssignColumn.class)
-                    && AnnotationValidators.validateAssignColumn(method))
+                    && AnnotationValidators.validateAssignColumn(method)).toList()
             : this.clazz.isRecord()
-            ? Arrays.stream(this.clazz.getRecordComponents()).map(RecordComponent::getAccessor)
+            ? Arrays.stream(this.clazz.getRecordComponents()).map(RecordComponent::getAccessor).toList()
             : Arrays.stream(this.clazz.getDeclaredMethods())
                 .filter(method -> method.getDeclaringClass() == this.clazz
                     && Modifier.isPublic(method.getModifiers())
                     && method.getParameterCount() == 0
-                    && !method.getReturnType().equals(Void.TYPE));
-
-        methodStream.map(this::createColumn)
-            .filter(Predicate.not(this.getColumns()::contains))
+                    && !method.getReturnType().equals(Void.TYPE))
+                .toList();
+        final double width = (
+            (this.getWidth() - this.getInsets().getLeft() - this.getInsets().getRight()) / methods.size()) - 1.0;
+        methods.stream()
+            .map(method -> this.createColumn(method, width))
+//            .filter(Predicate.not(this.getColumns()::contains))
+            .distinct()
             .forEach(this.getColumns()::add);
-
         Comparator<TableColumn<T, ?>> comparator = Comparator.comparingInt(
             column -> (Integer) column.getProperties().get(EzTableView.COL_ORDER_KEY));
         this.getColumns().sort(comparator);
-        double prefWidth = this.getWidth() / this.getColumns().size();
         this.getColumns().stream()
-            .filter(column -> {
-                column.setPrefWidth(prefWidth);
-                return !column.getColumns().isEmpty();
-            })
+            .filter(column -> !column.getColumns().isEmpty())
             .forEach(column -> column.getColumns().sort(comparator));
+        Platform.runLater(() -> {
+            this.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+            this.setColumnResizePolicy(policy);
+        });
     }
 
-    private TableColumn<T, Object> createColumn(Method method) {
+    private TableColumn<T, Object> createColumn(Method method, double width) {
         TableColumn<T, Object> column = new TableColumn<>();
         AssignColumn assignColumn = method.getAnnotation(AssignColumn.class);
         TableColumn<T, ?> parentColumn = assignColumn == null || assignColumn.columnParentHeader().isBlank()
@@ -258,6 +288,7 @@ public class EzTableView<T> extends TableView<T> {
         if (this.cellFactories != null && this.cellFactories.containsKey(property)) {
             column.setCellFactory(this.cellFactories.get(property));
         }
+        column.setPrefWidth(width);
         if (parentColumn != null) {
             parentColumn.getColumns().add(column);
             Integer columnIndex = (Integer) column.getProperties().get(EzTableView.COL_ORDER_KEY);
@@ -265,6 +296,7 @@ public class EzTableView<T> extends TableView<T> {
             if (parentIndex == null || parentIndex > columnIndex) {
                 parentColumn.getProperties().put(EzTableView.COL_ORDER_KEY, columnIndex);
             }
+            parentColumn.setPrefWidth(width * parentColumn.getColumns().size());
             @SuppressWarnings("unchecked")
             TableColumn<T, Object> suppressWarningColumn = (TableColumn<T, Object>) parentColumn;
             column = suppressWarningColumn;

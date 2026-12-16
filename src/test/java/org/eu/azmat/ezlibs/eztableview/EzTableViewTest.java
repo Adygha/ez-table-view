@@ -139,7 +139,7 @@ class EzTableViewTest {
         factories.put("age",TestClasses::ageCellFactory);
         assertTrue(
             assertThrowsExactly(IllegalStateException.class, () -> ezTable.setCellFactories(factories, true))
-                .getMessage().endsWith("never populated by elemnts/rows.")
+                .getMessage().endsWith("never populated by items/rows.")
         );
     }
 
