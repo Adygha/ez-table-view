@@ -26,7 +26,9 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Callback;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,15 +36,20 @@ import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
 import org.testfx.framework.junit5.TestFx;
+import org.testfx.util.WaitForAsyncUtils;
 
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.MissingResourceException;
 
 import static org.eu.azmat.ezlibs.eztableview.TestClasses.*;
 import static org.testfx.assertions.api.Assertions.*;
 
 @ExtendWith(ApplicationExtension.class)
 class EzTableViewTestFXTest {
+    private static final String CSS_RESOURCE_RED = "red-ez-table-view.css";
+    private static final String CSS_RESOURCE_DIF_ROW_HEIGHT = "diff-row-height-ez-table-view.css";
     private static final String BUT_ID = "actionButton";
     private AnchorPane root;
 
@@ -50,7 +57,6 @@ class EzTableViewTestFXTest {
     private void start(Stage stage) {
         this.root = new AnchorPane();
         stage.setScene(new Scene(this.root, 800.0, 440.0));
-        stage.setAlwaysOnTop(true);
         stage.show();
     }
 
@@ -60,6 +66,15 @@ class EzTableViewTestFXTest {
         button.setOnAction(handler);
         setAnchors(button, null, 5.0, 10.0, 10.0);
         robot.interact(() -> this.root.getChildren().add(button));
+    }
+
+    private String prepResource(String resource) {
+        final URL cssRedFile = this.getClass().getResource(resource);
+        if (cssRedFile == null) {
+            throw new MissingResourceException(
+                "Missing '" + resource + "' resource.", this.getClass().getName(), resource);
+        }
+        return cssRedFile.toExternalForm();
     }
 
     @TestFx
@@ -84,17 +99,49 @@ class EzTableViewTestFXTest {
     }
 
     @TestFx
+    void ezTableView_WhenAddingStyleSheet_ShouldNotResetOriginalSheetAndShouldReflectNewColorAndHeight(FxRobot robot) {
+        EzTableView<Article> ezTable = new EzTableView<>();
+
+        setAnchors(ezTable,5.0);
+        robot.interact(() -> this.root.getChildren().add(ezTable));
+        ezTable.getItems().add(newOf(Article.class));
+        WaitForAsyncUtils.waitForFxEvents();
+        double rowHeightBefore = ((TableRow<?>) robot.lookup(".table-row-cell").query()).getHeight();
+        robot.interact(() -> {
+            ezTable.getStylesheets().add(prepResource(CSS_RESOURCE_RED));
+            WaitForAsyncUtils.waitForFxEvents();
+            ezTable.applyCss();
+            ezTable.layout();
+        });
+
+        assertThat(ezTable.getBackground().getFills().getFirst().getFill()).isEqualTo(Color.RED);
+        assertThat(((TableRow<?>) robot.lookup(".table-row-cell").query()).getHeight()).isEqualTo(rowHeightBefore);
+
+        robot.interact(() -> {
+            ezTable.getStylesheets().add(prepResource(CSS_RESOURCE_DIF_ROW_HEIGHT));
+            WaitForAsyncUtils.waitForFxEvents();
+            ezTable.applyCss();
+            ezTable.layout();
+        });
+
+        assertThat(ezTable.getBackground().getFills().getFirst().getFill()).isEqualTo(Color.RED);
+        assertThat(((TableRow<?>) robot.lookup(".table-row-cell").query()).getHeight()).isNotEqualTo(rowHeightBefore);
+    }
+
+    @TestFx
     void setGetCellFactories_WhenRegularAndFaulty_ShouldReflectOnItemsColumnsAndThrowProperExceptions(FxRobot robot) {
-        ObservableMap<String, Callback<TableColumn<NestedArticle, Object>, TableCell<NestedArticle, Object>>>
-            factories = FXCollections.observableMap(HashMap.newHashMap(NestedArticle.class.getDeclaredFields().length));
+        ObservableMap<String, Callback<TableColumn<ListedArticle, ?>, TableCell<ListedArticle, ?>>>
+            factories = FXCollections.observableMap(HashMap.newHashMap(ListedArticle.class.getDeclaredFields().length));
         factories.put("age",TestClasses::ageCellFactory);
-        EzTableView<NestedArticle> ezTable = prepTable(NestedArticle.class, 2, false, factories);
+        EzTableView<ListedArticle> ezTable = new EzTableView<>();
+        ezTable.setCellFactories(factories);
         this.prepButton(robot, _ -> {
-            ezTable.getItems().add(newOf(NestedArticle.class));
+            ezTable.getItems().add(newOf(ListedArticle.class));
             ezTable.scrollTo(ezTable.getColumns().size() - 1);
         });
         setAnchors(ezTable, 5.0, 50.0, 5.0, 5.0);
         robot.interact(() -> this.root.getChildren().add(ezTable));
+        ezTable.getItems().addAll(newsOf(ListedArticle.class, 2));
 
         assertThat(ezTable.getCellFactories()).hasSameHashCodeAs(factories);
         assertThat(ezTable).hasExactlyNumRows(2);

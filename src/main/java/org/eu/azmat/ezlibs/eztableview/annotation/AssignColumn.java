@@ -25,7 +25,14 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * TODO: JavaDoc
+ * This annotation have several uses in regard to assigning a property-getter/method to a table column on a
+ * 'EzTableView' object. When setting the 'onlyUseAnnotatedProps' to 'true' on the 'EzTableView' object, only the
+ * property-getters/methods annotated with this annotation will be assigned to a column (the other uses don't need the
+ * 'onlyUseAnnotatedProps' to be 'true').
+ * The 'value' annotation property specifies the ordering of the resulting column between other columns. When setting
+ * the 'columnHeader' too, the resulting assigned column will have its header text set to this value no matter what the
+ * property/method name is (default is the property/method name). The annotation property 'columnParentHeader' can be
+ * used to group several resulting columns as sub-columns for a new parent column specifies by this annotation property.
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.RECORD_COMPONENT})
@@ -33,28 +40,41 @@ import java.lang.annotation.Target;
 public @interface AssignColumn {
 
     /**
-     * TODO: JavaDoc
+     * The default value for column order if the order was not specified (unordered).
      */
     int UNORDERED = Integer.MAX_VALUE;
 
     /**
-     * TODO: JavaDoc
+     * The default behavior of the value of this annotation is the ordering of the resulting column, where they will be
+     * ordered according to this value.
      *
-     * @return  TODO: JavaDoc
+     * @return  the ordering of the resulting column between other columns (lower is become first).
      */
     int value() default AssignColumn.UNORDERED;
 
     /**
-     * TODO: JavaDoc
+     * When setting this annotation property, the resulting assigned column will have its header text set to this value
+     * no matter what the property/method name is (default is the property/method name).
      *
-     * @return  TODO: JavaDoc
+     * @return  the header text for the resulting assigned column.
      */
     String columnHeader() default "";
 
     /**
-     * TODO: JavaDoc
+     * This annotation property can be used to group several resulting columns as sub-columns for a new parent column
+     * specifies by this annotation property.
      *
-     * @return  TODO: JavaDoc
+     * @return  the column's header text for the new parent column that will group the resulting assigned sub-column.
      */
     String columnParentHeader() default "";
+
+    /**
+     * This annotation property can be used to set the assigned column's width to the specified ratio of the width of
+     * the containing 'EzTableView' object if its value is greater than zero. If its value is less than zero, then its
+     * absolute value will be used as the column's width (not as a ratio). The default value of '0.0' means ignoring
+     * this annotation property value.
+     *
+     * @return  the specified ratio of the width of the containing 'EzTableView' object.
+     */
+    double columnWidthRatio() default 0.0;
 }
