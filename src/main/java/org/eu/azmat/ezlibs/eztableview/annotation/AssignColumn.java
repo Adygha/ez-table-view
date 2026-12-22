@@ -67,4 +67,14 @@ public @interface AssignColumn {
      * @return  the column's header text for the new parent column that will group the resulting assigned sub-column.
      */
     String columnParentHeader() default "";
+
+    /**
+     * This annotation property can be used to set the assigned column's width to the specified ratio of the width of
+     * the containing 'EzTableView' object if its value is greater than zero. If its value is less than zero, then its
+     * absolute value will be used as the column's width (not as a ratio). The default value of '0.0' means ignoring
+     * this annotation property value.
+     *
+     * @return  the specified ratio of the width of the containing 'EzTableView' object.
+     */
+    double columnWidthRatio() default 0.0;
 }

@@ -1,0 +1,9 @@
+
+.ez-table-view .table-row-cell {
+    -fx-pref-height: 2.6em;
+}
+
+.ez-table-view .table-cell:filled {
+    -fx-alignment: baseline-left;
+    -fx-label-padding: 0 0.583em;
+}
