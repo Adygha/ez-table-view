@@ -21,7 +21,7 @@ package org.eu.azmat.ezlibs.eztableview;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableMap;
 import javafx.scene.Node;
-import javafx.scene.control.CheckBox;
+import javafx.scene.control.Spinner;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.layout.AnchorPane;
@@ -50,29 +50,34 @@ public final class TestClasses {
         }
     }
 
-    @SuppressWarnings("unchecked")
-    public static <T> T[] newsOf(Class<T> of, final int count) {
-        return (T[]) Stream.generate(() -> {
+    public static <T> List<T> newsOf(Class<T> of, final int count) {
+        return Stream.generate(() -> {
             try {
                 return of.getDeclaredConstructor().newInstance();
             } catch (InstantiationException | NoSuchMethodException
                      | InvocationTargetException | IllegalAccessException e) {
                 throw new RuntimeException(e);
             }
-        }).limit(count).toArray();
+        }).limit(count).toList();
     }
 
     public static <T> EzTableView<T> prepTable(
         Class<T> clazz,
         int count,
         boolean onlyUseAnnotatedProps,
-        ObservableMap<String, Callback<TableColumn<T, Object>, TableCell<T, Object>>> factories) {
+        ObservableMap<String, Callback<TableColumn<T, ?>, TableCell<T, ?>>> factories) {
 
         return new EzTableView<>(
             FXCollections.observableArrayList(newsOf(clazz, count)), onlyUseAnnotatedProps, factories);
     }
 
-    public static void setAnchors(Node node, Double topOffset, Double bottomOffset, Double leftOffset, Double rightOffset) {
+    public static void setAnchors(Node node, Double offset) {
+        TestClasses.setAnchors(node, offset, offset, offset, offset);
+    }
+
+    public static void setAnchors(
+            Node node, Double topOffset, Double bottomOffset, Double leftOffset, Double rightOffset) {
+
         AnchorPane.setTopAnchor(node, topOffset);
         AnchorPane.setBottomAnchor(node, bottomOffset);
         AnchorPane.setLeftAnchor(node, leftOffset);
@@ -328,18 +333,18 @@ public final class TestClasses {
         }
     }
 
-    public static class NestedArticle {
+    public static class ListedArticle {
         private String name;
         private int age;
         private final List<RecordArticle> children;
 
-        public NestedArticle(String name, int age, List<RecordArticle> children) {
+        public ListedArticle(String name, int age, List<RecordArticle> children) {
             this.name = name;
             this.age = age;
             this.children = children;
         }
 
-        public NestedArticle() {
+        public ListedArticle() {
             this("Name" + RAND.nextInt(Integer.MAX_VALUE), RAND.nextInt(20, 100),
                 List.of(newOf(RecordArticle.class), newOf(RecordArticle.class), newOf(RecordArticle.class)));
         }
@@ -368,7 +373,7 @@ public final class TestClasses {
         }
     }
 
-    public static <T> TableCell<T, Object> ageCellFactory(TableColumn<T, Object> column) {
+    public static <T> TableCell<T, ?> ageCellFactory(TableColumn<T, ?> column) {
         return new TableCell<>() {
             @Override
             protected void updateItem(Object item, boolean empty) {
@@ -377,15 +382,14 @@ public final class TestClasses {
                 if (empty) {
                     this.setGraphic(null);
                 } else {
-                    CheckBox checkBox = new CheckBox();
-                    checkBox.setDisable(true);
-                    this.setGraphic(checkBox);
+                    Spinner<Integer> spinner = new Spinner<>(10, 100, (Integer) item);
+                    this.setGraphic(spinner);
                 }
             }
         };
     }
 
-    public static <T> TableCell<T, Object> childrenCellFactory(TableColumn<T, Object> column) {
+    public static <T> TableCell<T, ?> childrenCellFactory(TableColumn<T, ?> column) {
         return new TableCell<>() {
             @Override
             protected void updateItem(Object item, boolean empty) {
@@ -398,8 +402,6 @@ public final class TestClasses {
                     EzTableView<RecordArticle> insideTable = new EzTableView<>(
                         FXCollections.observableList((List<RecordArticle>) item));
                     insideTable.setMinHeight(110.0);
-                    insideTable.setPrefHeight(110.0);
-                    insideTable.setMaxHeight(200.0);
                     this.setGraphic(insideTable);
                 }
             }
